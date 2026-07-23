@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.VarChar(36)
+  name         String       @db.VarChar(100)
+  email        String       @unique @db.VarChar(255)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  role         String       @db.VarChar(20)
+  createdAt    DateTime     @default(now()) @map("created_at")
+  profile      Profile?
+  files        File[]
+  folders      Folder[]
+  classes      Class[]      @relation("TeacherClasses")
+  enrollments  Enrollment[]
+  submissions  Submission[]
+  attendances  Attendance[]
+  gradeRecords GradeRecord[]
+
+  @@map("users")
+}
+
+model Profile {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  userId     String   @unique @map("user_id") @db.VarChar(36)
+  rollNumber String?  @map("roll_number") @db.VarChar(50)
+  department String?  @db.VarChar(100)
+  year       Int?
+  phone      String?  @db.VarChar(20)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model File {
+  id          String        @id @default(uuid()) @db.VarChar(36)
+  ownerId     String        @map("owner_id") @db.VarChar(36)
+  name        String        @db.VarChar(255)
+  mimeType    String        @map("mime_type") @db.VarChar(100)
+  size        Int           @db.UnsignedInt
+  storageKey  String        @map("storage_key") @db.VarChar(500)
+  folderId    String?       @map("folder_id") @db.VarChar(36)
+  tags        String?       @db.VarChar(500)
+  deletedAt   DateTime?     @map("deleted_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  folder      Folder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  versions    FileVersion[]
+  submission  Submission?
+  assignment  Assignment[]
+
+  @@map("files")
+}
+
+model FileVersion {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  fileId        String   @map("file_id") @db.VarChar(36)
+  storageKey    String   @map("storage_key") @db.VarChar(500)
+  versionNumber Int      @map("version_number")
+  createdAt     DateTime @default(now()) @map("created_at")
+  file          File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([fileId, versionNumber])
+  @@map("file_versions")
+}
+
+model Folder {
+  id         String    @id @default(uuid()) @db.VarChar(36)
+  ownerId    String    @map("owner_id") @db.VarChar(36)
+  name       String    @db.VarChar(255)
+  parentId   String?   @map("parent_id") @db.VarChar(36)
+  subjectTag String?   @map("subject_tag") @db.VarChar(100)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parent     Folder?   @relation("FolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Folder[]  @relation("FolderTree")
+  files      File[]
+
+  @@map("folders")
+}
+
+model Class {
+  id          String       @id @default(uuid()) @db.VarChar(36)
+  name        String       @db.VarChar(255)
+  subject     String       @db.VarChar(100)
+  teacherId   String       @map("teacher_id") @db.VarChar(36)
+  joinCode    String       @unique @map("join_code") @db.VarChar(10)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  teacher     User         @relation("TeacherClasses", fields: [teacherId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+  assignments Assignment[]
+  attendances Attendance[]
+  gradeRecords GradeRecord[]
+
+  @@map("classes")
+}
+
+model Enrollment {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  classId   String   @map("class_id") @db.VarChar(36)
+  studentId String   @map("student_id") @db.VarChar(36)
+  joinedAt  DateTime @default(now()) @map("joined_at")
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+  @@map("enrollments")
+}
+
+model Assignment {
+  id               String       @id @default(uuid()) @db.VarChar(36)
+  classId          String       @map("class_id") @db.VarChar(36)
+  title            String       @db.VarChar(255)
+  description      String?      @db.Text
+  dueDate          DateTime     @map("due_date")
+  maxScore         Int          @map("max_score") @db.UnsignedInt
+  attachmentFileId String?      @map("attachment_file_id") @db.VarChar(36)
+  createdAt        DateTime     @default(now()) @map("created_at")
+  class            Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  attachmentFile   File?        @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+  submissions      Submission[]
+
+  @@map("assignments")
+}
+
+model Submission {
+  id           String    @id @default(uuid()) @db.VarChar(36)
+  assignmentId String    @map("assignment_id") @db.VarChar(36)
+  studentId    String    @map("student_id") @db.VarChar(36)
+  fileId       String    @unique @map("file_id") @db.VarChar(36)
+  submittedAt  DateTime  @default(now()) @map("submitted_at")
+  grade        Int?      @db.UnsignedInt
+  feedback     String?   @db.Text
+  status       String    @default("submitted") @db.VarChar(20)
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student      User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  file         File      @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@map("submissions")
+}
+
+model Attendance {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  classId   String   @map("class_id") @db.VarChar(36)
+  studentId String   @map("student_id") @db.VarChar(36)
+  date      DateTime @db.Date
+  status    String   @db.VarChar(10)
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId, date])
+  @@map("attendances")
+}
+
+model GradeRecord {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  studentId String   @map("student_id") @db.VarChar(36)
+  classId   String   @map("class_id") @db.VarChar(36)
+  term      String   @db.VarChar(50)
+  marks     Int      @db.UnsignedInt
+  gpaPoint  Decimal  @map("gpa_point") @db.Decimal(3, 2)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, classId, term])
+  @@map("grade_records")
+}
