@@ -6,6 +6,8 @@ import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
 import fileRoutes from "./modules/files/file.routes.js";
 import folderRoutes from "./modules/folders/folder.routes.js";
+import classRoutes from "./modules/classes/class.routes.js";
+import assignmentRoutes, { classAssignmentRoutes } from "./modules/assignments/assignment.routes.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
 const app = express();
@@ -21,6 +23,9 @@ app.get("/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/files", fileRoutes);
 app.use("/api/folders", folderRoutes);
+app.use("/api/classes", classRoutes);
+app.use("/api/classes/:classId/assignments", classAssignmentRoutes());
+app.use("/api/assignments", assignmentRoutes);
 
 app.use(errorHandler);
 

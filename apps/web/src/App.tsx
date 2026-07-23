@@ -5,6 +5,8 @@ import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import FilesPage from "./pages/FilesPage";
+import TrashPage from "./pages/TrashPage";
+import ClassesPage from "./pages/ClassesPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/DashboardLayout";
 
@@ -32,7 +34,8 @@ function AppRoutes() {
           <Route path="/teacher" element={<TeacherDashboard />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/files" element={<FilesPage />} />
-          <Route path="/classes" element={<div className="text-gray-400">Classes module — coming in Task 9</div>} />
+          <Route path="/trash" element={<TrashPage />} />
+          <Route path="/classes" element={<ClassesPage />} />
           <Route path="/erp" element={<div className="text-gray-400">ERP module — coming in Task 13</div>} />
         </Route>
       </Route>

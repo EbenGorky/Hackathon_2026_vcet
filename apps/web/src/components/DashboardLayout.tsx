@@ -3,6 +3,7 @@ import { useAuth } from "../lib/AuthContext";
 
 const navItems = [
   { to: "/files", label: "Files", icon: "📁" },
+  { to: "/trash", label: "Trash", icon: "🗑️" },
   { to: "/classes", label: "Classes", icon: "📚" },
   { to: "/erp", label: "ERP", icon: "📊" },
 ];
