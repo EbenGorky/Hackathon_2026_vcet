@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../lib/api";
+import { History, X, RotateCcw, CheckCircle2 } from "lucide-react";
 
 interface FileVersion {
   id: string;
@@ -53,48 +54,66 @@ export default function VersionPanel({ fileId, currentStorageKey, onClose, onRes
   }
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="font-display font-semibold text-gray-800">Version History</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">✕</button>
+    <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in font-body">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+          <div className="flex items-center gap-2">
+            <History className="w-5 h-5 text-indigo-600" />
+            <h3 className="font-display font-bold text-slate-900 text-base">Version History Timeline</h3>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 rounded-lg transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <div className="p-5 max-h-96 overflow-y-auto">
+        <div className="p-6 max-h-96 overflow-y-auto">
           {loading ? (
-            <div className="text-center text-gray-400 py-8">Loading...</div>
+            <div className="text-center text-slate-400 py-8 text-xs font-medium">Loading version timeline...</div>
           ) : versions.length === 0 ? (
-            <div className="text-center text-gray-400 py-8">
-              <p className="text-lg mb-1">No previous versions</p>
-              <p className="text-sm">Re-upload the same file to create a version</p>
+            <div className="text-center text-slate-400 py-8">
+              <History className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-slate-700">No previous versions</p>
+              <p className="text-xs text-slate-400 mt-1">Re-uploading the file creates automated version snapshots</p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {versions.map((v) => {
                 const isCurrent = v.storageKey === currentStorageKey;
                 return (
                   <div
                     key={v.id}
-                    className={`flex items-center justify-between p-3 rounded-lg border ${
-                      isCurrent ? "border-primary/30 bg-primary/5" : "border-gray-100"
+                    className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
+                      isCurrent 
+                        ? "border-indigo-200 bg-indigo-50/40 shadow-xs" 
+                        : "border-slate-100 bg-slate-50/40 hover:bg-white hover:border-slate-200"
                     }`}
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-800">v{v.versionNumber}</span>
+                        <span className="text-xs font-bold font-mono bg-slate-900 text-white px-2 py-0.5 rounded-md">
+                          v{v.versionNumber}
+                        </span>
                         {isCurrent && (
-                          <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">Current</span>
+                          <span className="inline-flex items-center gap-1 text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md font-bold">
+                            <CheckCircle2 className="w-3 h-3 text-indigo-600" />
+                            Active Version
+                          </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-400 mt-0.5">{formatDate(v.createdAt)}</p>
+                      <p className="text-[11px] text-slate-400 mt-1.5">{formatDate(v.createdAt)}</p>
                     </div>
+
                     {!isCurrent && (
                       <button
                         onClick={() => handleRestore(v.versionNumber)}
                         disabled={restoring === v.versionNumber}
-                        className="text-xs text-primary hover:text-primary-light font-medium disabled:opacity-50"
+                        className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 rounded-lg font-semibold transition-colors disabled:opacity-50"
                       >
-                        {restoring === v.versionNumber ? "Restoring..." : "Restore"}
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>{restoring === v.versionNumber ? "Restoring..." : "Restore"}</span>
                       </button>
                     )}
                   </div>
@@ -107,3 +126,4 @@ export default function VersionPanel({ fileId, currentStorageKey, onClose, onRes
     </div>
   );
 }
+

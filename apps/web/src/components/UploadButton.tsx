@@ -1,4 +1,5 @@
 import { useState, useRef, DragEvent } from "react";
+import { UploadCloud, Loader2 } from "lucide-react";
 
 interface UploadButtonProps {
   onUpload: (file: File) => Promise<void>;
@@ -43,7 +44,7 @@ export default function UploadButton({ onUpload, folderId }: UploadButtonProps) 
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`relative ${isDragging ? "ring-2 ring-primary/30 rounded-xl" : ""}`}
+      className={`relative ${isDragging ? "ring-2 ring-indigo-500 rounded-xl" : ""}`}
     >
       <input
         ref={inputRef}
@@ -56,26 +57,29 @@ export default function UploadButton({ onUpload, folderId }: UploadButtonProps) 
       <button
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light transition-colors disabled:opacity-50"
+        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all active:scale-95 disabled:opacity-50"
       >
         {uploading ? (
           <>
-            <span className="animate-spin">⟳</span>
-            Uploading...
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Uploading...</span>
           </>
         ) : (
           <>
-            <span>↑</span>
-            Upload
+            <UploadCloud className="w-4 h-4" />
+            <span>Upload Document</span>
           </>
         )}
       </button>
 
       {isDragging && (
-        <div className="absolute inset-0 bg-primary/5 border-2 border-dashed border-primary/30 rounded-xl flex items-center justify-center pointer-events-none">
-          <span className="text-primary font-medium">Drop files here</span>
+        <div className="absolute inset-0 bg-indigo-600/10 border-2 border-dashed border-indigo-500 rounded-xl flex items-center justify-center pointer-events-none z-20 backdrop-blur-xs">
+          <span className="text-indigo-700 font-semibold text-xs bg-white px-3 py-1 rounded-full shadow-md">
+            Drop files to upload
+          </span>
         </div>
       )}
     </div>
   );
 }
+

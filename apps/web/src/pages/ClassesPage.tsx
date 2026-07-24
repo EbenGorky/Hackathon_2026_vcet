@@ -1,6 +1,22 @@
 import { useState, useEffect } from "react";
-import { api, getAccessToken } from "../lib/api";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/AuthContext";
+import { 
+  GraduationCap, 
+  Plus, 
+  Users, 
+  BookOpen, 
+  ArrowLeft, 
+  Calendar, 
+  Award, 
+  CheckCircle2, 
+  Key, 
+  FileText, 
+  Send,
+  X,
+  Clock,
+  Sparkles
+} from "lucide-react";
 
 interface ClassRecord {
   id: string;
@@ -57,48 +73,86 @@ export default function ClassesPage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6 animate-fade-in font-body">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div>
-          <h1 className="text-2xl font-display font-bold text-gray-800">Classes</h1>
-          <p className="text-gray-500 text-sm mt-1">{isTeacher ? "Manage your classes" : "Your enrolled classes"}</p>
+          <h1 className="text-2xl font-display font-extrabold text-slate-900 tracking-tight">Academic Classes</h1>
+          <p className="text-slate-500 text-xs mt-0.5">{isTeacher ? "Manage course rosters and assignments" : "Enrolled courses & classroom materials"}</p>
         </div>
-        <div className="flex gap-2">
+        <div>
           {isTeacher ? (
-            <button onClick={() => setShowCreate(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light transition-colors">+ Create Class</button>
+            <button 
+              onClick={() => setShowCreate(true)} 
+              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all active:scale-95"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create New Class</span>
+            </button>
           ) : (
-            <button onClick={() => setShowJoin(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light transition-colors">+ Join Class</button>
+            <button 
+              onClick={() => setShowJoin(true)} 
+              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all active:scale-95"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Join Class via Code</span>
+            </button>
           )}
         </div>
       </div>
 
-      {error && <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-lg mb-4">{error}</div>}
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/20 text-rose-600 text-xs px-4 py-3 rounded-xl flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          <span>{error}</span>
+        </div>
+      )}
 
+      {/* Create Modal */}
       {showCreate && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
-            <h3 className="font-display font-semibold text-gray-800 mb-4">Create Class</h3>
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80 p-6 animate-fade-in">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-display font-bold text-slate-900 text-lg">Create New Course Class</h3>
+              <button onClick={() => setShowCreate(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <form onSubmit={handleCreate} className="space-y-4">
-              <input type="text" placeholder="Class name" value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-              <input type="text" placeholder="Subject" value={createForm.subject} onChange={(e) => setCreateForm({ ...createForm, subject: e.target.value })} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-              <div className="flex gap-2 justify-end">
-                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 text-sm text-gray-500">Cancel</button>
-                <button type="submit" className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light">Create</button>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Class Title</label>
+                <input type="text" placeholder="e.g. Advanced Software Engineering" value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} required className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Subject Area</label>
+                <input type="text" placeholder="e.g. Computer Science" value={createForm.subject} onChange={(e) => setCreateForm({ ...createForm, subject: e.target.value })} required className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              </div>
+              <div className="flex gap-2 justify-end pt-2">
+                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 rounded-xl">Cancel</button>
+                <button type="submit" className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 text-xs font-semibold rounded-xl shadow-sm">Create Class</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
+      {/* Join Modal */}
       {showJoin && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
-            <h3 className="font-display font-semibold text-gray-800 mb-4">Join Class</h3>
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200/80 p-6 animate-fade-in">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-display font-bold text-slate-900 text-lg">Join Class Code</h3>
+              <button onClick={() => setShowJoin(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <form onSubmit={handleJoin} className="space-y-4">
-              <input type="text" placeholder="6-character code" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={6} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-center text-lg tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary uppercase" />
-              <div className="flex gap-2 justify-end">
-                <button type="button" onClick={() => setShowJoin(false)} className="px-4 py-2 text-sm text-gray-500">Cancel</button>
-                <button type="submit" className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light">Join</button>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Enter 6-Character Join Code</label>
+                <input type="text" placeholder="ABC123" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} maxLength={6} required className="w-full px-4 py-3 border border-slate-200 rounded-xl text-center text-xl tracking-widest font-mono uppercase bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              </div>
+              <div className="flex gap-2 justify-end pt-2">
+                <button type="button" onClick={() => setShowJoin(false)} className="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 rounded-xl">Cancel</button>
+                <button type="submit" className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 text-xs font-semibold rounded-xl shadow-sm">Join Class</button>
               </div>
             </form>
           </div>
@@ -106,29 +160,46 @@ export default function ClassesPage() {
       )}
 
       {loading ? (
-        <div className="text-gray-400 py-12 text-center">Loading...</div>
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <div className="w-8 h-8 border-4 border-indigo-600/20 border-t-indigo-600 rounded-full animate-spin"></div>
+          <p className="text-xs font-medium text-slate-400">Loading course catalog...</p>
+        </div>
       ) : classes.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-          <span className="text-5xl mb-4">📚</span>
-          <p className="text-lg font-medium">No classes yet</p>
-          <p className="text-sm mt-1">{isTeacher ? "Create your first class" : "Join a class with a code"}</p>
+        <div className="flex flex-col items-center justify-center py-20 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
+          <GraduationCap className="w-12 h-12 text-slate-300 mb-3" />
+          <p className="text-base font-display font-bold text-slate-700">No classes enrolled</p>
+          <p className="text-xs text-slate-400 mt-1">{isTeacher ? "Create your first course to invite students" : "Enter a join code provided by your instructor"}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {classes.map((cls) => (
-            <div key={cls.id} onClick={() => setSelectedClass(cls)} className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow cursor-pointer">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-display font-semibold text-gray-800">{cls.name}</h3>
-                  <p className="text-sm text-primary mt-0.5">{cls.subject}</p>
+            <div 
+              key={cls.id} 
+              onClick={() => setSelectedClass(cls)} 
+              className="group bg-white rounded-2xl border border-slate-200/80 p-6 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-start justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
+                    {cls.subject}
+                  </span>
+                  {isTeacher && (
+                    <span className="text-xs bg-slate-900 text-white font-mono px-2.5 py-1 rounded-lg shadow-xs">
+                      {cls.joinCode}
+                    </span>
+                  )}
                 </div>
-                {isTeacher && <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded font-mono">{cls.joinCode}</span>}
+                <h3 className="font-display font-bold text-slate-900 text-lg mt-3 group-hover:text-indigo-600 transition-colors">
+                  {cls.name}
+                </h3>
               </div>
-              <div className="flex gap-4 mt-4 text-xs text-gray-400">
-                <span>{cls._count.enrollments} students</span>
-                <span>{cls._count.assignments} assignments</span>
+
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-slate-400" /> {cls._count.enrollments} Students</span>
+                  <span className="flex items-center gap-1"><BookOpen className="w-3.5 h-3.5 text-slate-400" /> {cls._count.assignments} Assignments</span>
+                </div>
               </div>
-              {!isTeacher && cls.teacher && <p className="text-xs text-gray-400 mt-2">Teacher: {cls.teacher.name}</p>}
             </div>
           ))}
         </div>
@@ -169,66 +240,103 @@ function ClassDetail({ classData, onBack, isTeacher }: { classData: ClassRecord;
   }
 
   return (
-    <div>
-      <button onClick={onBack} className="text-sm text-gray-500 hover:text-primary mb-4">← Back to classes</button>
-      <div className="bg-white rounded-xl border border-gray-100 p-6 mb-6">
-        <div className="flex items-start justify-between">
+    <div className="space-y-6 animate-fade-in font-body">
+      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors">
+        <ArrowLeft className="w-4 h-4" /> Back to Course Catalog
+      </button>
+
+      {/* Class Banner */}
+      <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-7 shadow-xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-display font-bold text-gray-800">{classData.name}</h1>
-            <p className="text-primary mt-1">{classData.subject}</p>
-            {classDetail?.teacher && <p className="text-sm text-gray-400 mt-1">Teacher: {classDetail.teacher.name}</p>}
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300 bg-white/10 px-2.5 py-1 rounded-md">
+              {classData.subject}
+            </span>
+            <h1 className="text-3xl font-display font-extrabold tracking-tight mt-2">{classData.name}</h1>
+            {classDetail?.teacher && <p className="text-xs text-slate-300 mt-1">Instructor: {classDetail.teacher.name}</p>}
           </div>
-          {isTeacher && classDetail && <div className="text-right"><p className="text-xs text-gray-400">Join Code</p><p className="text-lg font-mono font-bold text-primary">{classDetail.joinCode}</p></div>}
-        </div>
-        <div className="flex gap-6 mt-4 text-sm text-gray-500">
-          <span>{classData._count.enrollments} students</span>
-          <span>{assignments.length} assignments</span>
+
+          {isTeacher && classDetail && (
+            <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-xl text-center border border-white/10">
+              <p className="text-[10px] uppercase font-bold text-indigo-200">Class Join Code</p>
+              <p className="text-xl font-mono font-extrabold tracking-wider text-white mt-0.5">{classDetail.joinCode}</p>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-display font-semibold text-gray-800">Assignments</h2>
-        {isTeacher && <button onClick={() => setShowCreateAssignment(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light transition-colors">+ New Assignment</button>}
+      {/* Assignments Header */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-display font-bold text-slate-900">Course Assignments</h2>
+        {isTeacher && (
+          <button 
+            onClick={() => setShowCreateAssignment(true)} 
+            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Create Assignment</span>
+          </button>
+        )}
       </div>
 
+      {/* Create Assignment Modal */}
       {showCreateAssignment && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6">
-            <h3 className="font-display font-semibold text-gray-800 mb-4">Create Assignment</h3>
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200/80 p-6 animate-fade-in">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display font-bold text-slate-900 text-lg">New Assignment</h3>
+              <button onClick={() => setShowCreateAssignment(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
             <form onSubmit={handleCreateAssignment} className="space-y-4">
-              <input type="text" placeholder="Title" value={assignmentForm.title} onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-              <textarea placeholder="Description (optional)" value={assignmentForm.description} onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })} rows={3} className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none" />
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label><input type="datetime-local" value={assignmentForm.dueDate} onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
-                <div><label className="block text-sm font-medium text-gray-700 mb-1">Max Score</label><input type="number" value={assignmentForm.maxScore} onChange={(e) => setAssignmentForm({ ...assignmentForm, maxScore: parseInt(e.target.value) || 100 })} min={1} required className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" /></div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Title</label>
+                <input type="text" placeholder="Assignment Title" value={assignmentForm.title} onChange={(e) => setAssignmentForm({ ...assignmentForm, title: e.target.value })} required className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
               </div>
-              <div className="flex gap-2 justify-end">
-                <button type="button" onClick={() => setShowCreateAssignment(false)} className="px-4 py-2 text-sm text-gray-500">Cancel</button>
-                <button type="submit" className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light">Create</button>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Instructions / Description</label>
+                <textarea placeholder="Provide instructions..." value={assignmentForm.description} onChange={(e) => setAssignmentForm({ ...assignmentForm, description: e.target.value })} rows={3} className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Due Date</label>
+                  <input type="datetime-local" value={assignmentForm.dueDate} onChange={(e) => setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })} required className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Max Score</label>
+                  <input type="number" value={assignmentForm.maxScore} onChange={(e) => setAssignmentForm({ ...assignmentForm, maxScore: parseInt(e.target.value) || 100 })} min={1} required className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                </div>
+              </div>
+              <div className="flex gap-2 justify-end pt-2">
+                <button type="button" onClick={() => setShowCreateAssignment(false)} className="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 rounded-xl">Cancel</button>
+                <button type="submit" className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 text-xs font-semibold rounded-xl shadow-sm">Publish Assignment</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {loading ? <div className="text-gray-400 py-8 text-center">Loading...</div> : assignments.length === 0 ? <div className="text-gray-400 py-8 text-center">No assignments yet</div> : (
+      {loading ? (
+        <div className="text-slate-400 py-8 text-center text-xs font-medium">Loading assignments...</div>
+      ) : assignments.length === 0 ? (
+        <div className="text-slate-400 py-12 text-center bg-white rounded-2xl border border-dashed border-slate-200 text-xs font-medium">No assignments created yet</div>
+      ) : (
         <div className="space-y-3">
           {assignments.map((a) => {
             const due = new Date(a.dueDate); const now = new Date(); const hrs = (due.getTime() - now.getTime()) / 3600000;
             return (
-              <div key={a.id} onClick={() => setSelectedAssignment(a)} className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-shadow cursor-pointer">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="font-medium text-gray-800">{a.title}</h3>
-                    {a.description && <p className="text-sm text-gray-500 mt-1">{a.description}</p>}
-                  </div>
-                  <span className={`text-xs px-3 py-1.5 rounded-lg font-medium ml-4 flex-shrink-0 ${hrs < 0 ? "bg-red-50 text-red-500" : hrs <= 48 ? "bg-accent/10 text-accent" : "bg-gray-50 text-gray-500"}`}>
-                    {hrs < 0 ? "Overdue" : hrs <= 48 ? `Due in ${Math.round(hrs)}h` : `Due ${due.toLocaleDateString()}`}
-                  </span>
+              <div key={a.id} onClick={() => setSelectedAssignment(a)} className="group bg-white rounded-2xl border border-slate-200/80 p-5 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer flex items-center justify-between">
+                <div className="flex-1 min-w-0 pr-4">
+                  <h3 className="font-semibold text-slate-800 text-sm group-hover:text-indigo-600 transition-colors">{a.title}</h3>
+                  {a.description && <p className="text-xs text-slate-500 truncate mt-0.5">{a.description}</p>}
                 </div>
-                <div className="flex gap-4 mt-3 text-xs text-gray-400">
-                  <span>Max: {a.maxScore}</span>
-                  <span>{a._count?.submissions ?? 0} submissions</span>
+                <div className="flex items-center gap-4 shrink-0">
+                  <span className={`text-xs px-3 py-1 rounded-xl font-semibold border ${
+                    hrs < 0 ? "bg-rose-50 text-rose-600 border-rose-200" : hrs <= 48 ? "bg-amber-50 text-amber-600 border-amber-200" : "bg-slate-100 text-slate-600 border-slate-200"
+                  }`}>
+                    {hrs < 0 ? "Expired" : hrs <= 48 ? `Due in ${Math.round(hrs)}h` : `Due ${due.toLocaleDateString()}`}
+                  </span>
                 </div>
               </div>
             );
@@ -267,7 +375,7 @@ function AssignmentDetail({ assignment, onBack, isTeacher, classId }: { assignme
     setSubmitting(true);
     try {
       await api(`/assignments/${assignment.id}/submissions`, { method: "POST", body: { fileId: selectedFileId } });
-      alert("Submitted!");
+      alert("Submission uploaded successfully!");
       setSelectedFileId("");
     } catch (err: any) { alert(err.message); } finally { setSubmitting(false); }
   }
@@ -282,65 +390,68 @@ function AssignmentDetail({ assignment, onBack, isTeacher, classId }: { assignme
   }
 
   return (
-    <div>
-      <button onClick={onBack} className="text-sm text-gray-500 hover:text-primary mb-4">← Back to assignments</button>
-      <div className="bg-white rounded-xl border border-gray-100 p-6 mb-6">
-        <h1 className="text-xl font-display font-bold text-gray-800">{assignment.title}</h1>
-        {assignment.description && <p className="text-gray-500 mt-2">{assignment.description}</p>}
-        <div className="flex gap-4 mt-3 text-sm text-gray-400">
-          <span>Max: {assignment.maxScore}</span>
-          <span>Due: {new Date(assignment.dueDate).toLocaleString()}</span>
+    <div className="space-y-6 animate-fade-in font-body">
+      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors">
+        <ArrowLeft className="w-4 h-4" /> Back to Assignments
+      </button>
+
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+        <h1 className="text-xl font-display font-bold text-slate-900">{assignment.title}</h1>
+        {assignment.description && <p className="text-slate-600 text-sm mt-2">{assignment.description}</p>}
+        <div className="flex gap-4 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-400 font-medium">
+          <span>Max Score: <strong>{assignment.maxScore} pts</strong></span>
+          <span>Due: <strong>{new Date(assignment.dueDate).toLocaleString()}</strong></span>
         </div>
       </div>
 
       {isTeacher ? (
-        <div>
-          <h2 className="text-lg font-display font-semibold text-gray-800 mb-4">Submissions</h2>
-          {loading ? <div className="text-gray-400 py-8 text-center">Loading...</div> : submissions.length === 0 ? <div className="text-gray-400 py-8 text-center">No submissions yet</div> : (
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-lg font-display font-bold text-slate-900">Student Submissions</h2>
+          {loading ? <div className="text-slate-400 py-8 text-center text-xs font-medium">Loading submissions...</div> : submissions.length === 0 ? <div className="text-slate-400 py-8 text-center text-xs font-medium">No submissions yet</div> : (
             <div className="space-y-3">
               {submissions.map((s) => (
-                <div key={s.id} className="bg-white rounded-xl border border-gray-100 p-5">
+                <div key={s.id} className="bg-slate-50 border border-slate-200/60 rounded-xl p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium text-gray-800">{s.student.name}</p>
-                      <p className="text-xs text-gray-400">{s.file.name} · Submitted {new Date(s.submittedAt).toLocaleString()}</p>
+                      <p className="font-semibold text-slate-800 text-sm">{s.student.name}</p>
+                      <p className="text-xs text-slate-400">{s.file.name} · Submitted {new Date(s.submittedAt).toLocaleString()}</p>
                     </div>
                     {s.status === "graded" ? (
-                      <span className="text-sm font-bold text-green-600">{s.grade}/{assignment.maxScore}</span>
+                      <span className="text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-1 rounded-lg">Graded: {s.grade}/{assignment.maxScore}</span>
                     ) : null}
                   </div>
                   {s.status !== "graded" && (
-                    <div className="flex gap-2 mt-3 items-end">
-                      <input type="number" placeholder="Score" min={0} max={assignment.maxScore} value={gradeForm[s.id]?.grade || ""} onChange={(e) => setGradeForm({ ...gradeForm, [s.id]: { ...gradeForm[s.id], grade: e.target.value, feedback: gradeForm[s.id]?.feedback || "" } })} className="w-24 px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" />
-                      <input type="text" placeholder="Feedback (optional)" value={gradeForm[s.id]?.feedback || ""} onChange={(e) => setGradeForm({ ...gradeForm, [s.id]: { ...gradeForm[s.id], feedback: e.target.value, grade: gradeForm[s.id]?.grade || "" } })} className="flex-1 px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary/30" />
-                      <button onClick={() => handleGrade(s.id)} className="bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-primary-light">Grade</button>
+                    <div className="flex gap-2 mt-2">
+                      <input type="number" placeholder="Score" min={0} max={assignment.maxScore} value={gradeForm[s.id]?.grade || ""} onChange={(e) => setGradeForm({ ...gradeForm, [s.id]: { ...gradeForm[s.id], grade: e.target.value, feedback: gradeForm[s.id]?.feedback || "" } })} className="w-24 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                      <input type="text" placeholder="Optional feedback..." value={gradeForm[s.id]?.feedback || ""} onChange={(e) => setGradeForm({ ...gradeForm, [s.id]: { ...gradeForm[s.id], feedback: e.target.value, grade: gradeForm[s.id]?.grade || "" } })} className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                      <button onClick={() => handleGrade(s.id)} className="bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-500">Grade</button>
                     </div>
                   )}
-                  {s.feedback && <p className="text-xs text-gray-500 mt-2">Feedback: {s.feedback}</p>}
+                  {s.feedback && <p className="text-xs text-slate-500">Feedback: {s.feedback}</p>}
                 </div>
               ))}
             </div>
           )}
         </div>
       ) : (
-        <div>
-          <h2 className="text-lg font-display font-semibold text-gray-800 mb-4">Submit Your Work</h2>
-          <div className="bg-white rounded-xl border border-gray-100 p-5">
-            <p className="text-sm text-gray-500 mb-3">Select a file from your drive to submit:</p>
-            {loading ? <div className="text-gray-400">Loading files...</div> : (
-              <div className="space-y-3">
-                <select value={selectedFileId} onChange={(e) => setSelectedFileId(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                  <option value="">Select a file...</option>
-                  {myFiles.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-                </select>
-                <button onClick={handleSubmit} disabled={!selectedFileId || submitting} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-light disabled:opacity-50 transition-colors">
-                  {submitting ? "Submitting..." : "Submit"}
-                </button>
-              </div>
-            )}
-          </div>
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+          <h2 className="text-lg font-display font-bold text-slate-900">Submit Work</h2>
+          <p className="text-xs text-slate-500">Select a file stored in your Drive vault to submit for evaluation:</p>
+          {loading ? <div className="text-slate-400 text-xs">Loading vault files...</div> : (
+            <div className="space-y-3">
+              <select value={selectedFileId} onChange={(e) => setSelectedFileId(e.target.value)} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="">Select a file from drive...</option>
+                {myFiles.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+              <button onClick={handleSubmit} disabled={!selectedFileId || submitting} className="inline-flex items-center gap-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-indigo-500 disabled:opacity-50 shadow-sm transition-all">
+                <Send className="w-3.5 h-3.5" />
+                <span>{submitting ? "Submitting..." : "Submit File"}</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
+
