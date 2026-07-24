@@ -101,6 +101,24 @@ async function main() {
     },
   });
 
+  for (const u of [admin, teacher, student1, student2]) {
+    const existingFolders = await prisma.folder.findMany({
+      where: { ownerId: u.id, name: { in: ["Public", "Personal"] } },
+    });
+    const existingNames = existingFolders.map((f) => f.name);
+
+    const foldersToCreate: { ownerId: string; name: string; visibility: string }[] = [];
+    if (!existingNames.includes("Public")) {
+      foldersToCreate.push({ ownerId: u.id, name: "Public", visibility: "public" });
+    }
+    if (!existingNames.includes("Personal")) {
+      foldersToCreate.push({ ownerId: u.id, name: "Personal", visibility: "private" });
+    }
+    if (foldersToCreate.length > 0) {
+      await prisma.folder.createMany({ data: foldersToCreate });
+    }
+  }
+
   console.log("Seed completed:");
   console.log(`  Admin:    ${admin.email} / admin123`);
   console.log(`  Teacher:  ${teacher.email} / teacher123`);

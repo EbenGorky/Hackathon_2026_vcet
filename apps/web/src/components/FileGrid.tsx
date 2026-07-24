@@ -9,6 +9,8 @@ interface FileRecord {
   storageKey: string;
   tags: string | null;
   createdAt: string;
+  folder?: { id: string; name: string; visibility: string; ownerId: string };
+  owner?: { id: string; name: string };
 }
 
 interface FileGridProps {
@@ -16,6 +18,7 @@ interface FileGridProps {
   loading: boolean;
   onDelete: (id: string) => void;
   onRefresh?: () => void;
+  currentUserId?: string;
 }
 
 function formatSize(bytes: number): string {
@@ -39,7 +42,7 @@ function getFileIcon(mimeType: string): string {
   return "📁";
 }
 
-export default function FileGrid({ files, loading, onDelete, onRefresh }: FileGridProps) {
+export default function FileGrid({ files, loading, onDelete, onRefresh, currentUserId }: FileGridProps) {
   const [versionFile, setVersionFile] = useState<FileRecord | null>(null);
 
   if (loading) {
@@ -69,45 +72,64 @@ export default function FileGrid({ files, loading, onDelete, onRefresh }: FileGr
   return (
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {files.map((file) => (
-          <div
-            key={file.id}
-            className="group bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow relative"
-          >
-            <div className="flex items-start justify-between">
-              <span className="text-3xl">{getFileIcon(file.mimeType)}</span>
-              <div className="flex gap-1">
-                <button
-                  onClick={() => setVersionFile(file)}
-                  className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-primary text-sm transition-opacity"
-                  title="Version history"
-                >
-                  🕐
-                </button>
-                <button
-                  onClick={() => onDelete(file.id)}
-                  className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 text-sm transition-opacity"
-                  title="Delete"
-                >
-                  ✕
-                </button>
+        {files.map((file) => {
+          const isOwn = file.owner?.id === currentUserId;
+          const isPublic = file.folder?.visibility === "public";
+
+          return (
+            <div
+              key={file.id}
+              className={`group bg-white rounded-xl border p-4 hover:shadow-md transition-shadow relative ${
+                !isOwn ? "border-blue-200 bg-blue-50/30" : "border-gray-100"
+              }`}
+            >
+              <div className="flex items-start justify-between">
+                <span className="text-3xl">{getFileIcon(file.mimeType)}</span>
+                <div className="flex gap-1 items-center">
+                  {isPublic && (
+                    <span className="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded font-medium">Public</span>
+                  )}
+                  {isOwn && (
+                    <button
+                      onClick={() => setVersionFile(file)}
+                      className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-primary text-sm transition-opacity"
+                      title="Version history"
+                    >
+                      🕐
+                    </button>
+                  )}
+                  {isOwn && (
+                    <button
+                      onClick={() => onDelete(file.id)}
+                      className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 text-sm transition-opacity"
+                      title="Delete"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
               </div>
+              <p className="mt-3 text-sm font-medium text-gray-800 truncate" title={file.name}>
+                {file.name}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-xs text-gray-400">{formatSize(file.size)}</p>
+                {!isOwn && file.owner && (
+                  <p className="text-xs text-blue-500">by {file.owner.name}</p>
+                )}
+              </div>
+              {file.tags && (
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {file.tags.split(",").map((tag) => (
+                    <span key={tag} className="text-xs bg-primary/5 text-primary/70 px-1.5 py-0.5 rounded">
+                      {tag.trim()}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-            <p className="mt-3 text-sm font-medium text-gray-800 truncate" title={file.name}>
-              {file.name}
-            </p>
-            <p className="text-xs text-gray-400 mt-1">{formatSize(file.size)}</p>
-            {file.tags && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {file.tags.split(",").map((tag) => (
-                  <span key={tag} className="text-xs bg-primary/5 text-primary/70 px-1.5 py-0.5 rounded">
-                    {tag.trim()}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {versionFile && (

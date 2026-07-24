@@ -11,7 +11,8 @@ interface FileRecord {
   tags: string | null;
   deletedAt: string | null;
   createdAt: string;
-  folder?: { id: string; name: string };
+  folder?: { id: string; name: string; visibility: string; ownerId: string };
+  owner?: { id: string; name: string };
 }
 
 interface FolderRecord {
@@ -19,7 +20,10 @@ interface FolderRecord {
   name: string;
   parentId: string | null;
   subjectTag: string | null;
+  visibility: string;
   createdAt: string;
+  ownerId: string;
+  owner?: { id: string; name: string };
   _count?: { files: number; children: number };
 }
 
@@ -80,6 +84,29 @@ export function useFiles(folderId?: string | null, search?: string) {
   return { files, loading, uploadFile, deleteFile, moveFile, refetch: fetchFiles };
 }
 
+export function useSharedFiles() {
+  const [files, setFiles] = useState<FileRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchShared = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await api<FileRecord[]>("/files/shared");
+      setFiles(data);
+    } catch (err) {
+      console.error("Failed to fetch shared files", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchShared();
+  }, [fetchShared]);
+
+  return { files, loading, refetch: fetchShared };
+}
+
 export function useFolders(parentId?: string | null) {
   const [folders, setFolders] = useState<FolderRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -102,10 +129,10 @@ export function useFolders(parentId?: string | null) {
     fetchFolders();
   }, [fetchFolders]);
 
-  async function createFolder(name: string, subjectTag?: string) {
+  async function createFolder(name: string, subjectTag?: string, visibility?: string) {
     const folder = await api<FolderRecord>("/folders", {
       method: "POST",
-      body: { name, parentId: parentId || undefined, subjectTag },
+      body: { name, parentId: parentId || undefined, subjectTag, visibility: visibility || "private" },
     });
     setFolders((prev) => [...prev, folder]);
     return folder;

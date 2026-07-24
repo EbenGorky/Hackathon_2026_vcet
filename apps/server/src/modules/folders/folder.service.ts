@@ -17,12 +17,18 @@ export async function createFolder(ownerId: string, input: CreateFolderInput) {
       name: input.name,
       parentId: input.parentId || null,
       subjectTag: input.subjectTag || null,
+      visibility: input.visibility || "private",
     },
   });
 }
 
 export async function listFolders(ownerId: string, parentId?: string) {
-  const where: any = { ownerId };
+  const where: any = {
+    OR: [
+      { ownerId },
+      { visibility: "public" },
+    ],
+  };
   if (parentId) {
     where.parentId = parentId;
   } else {
@@ -32,16 +38,27 @@ export async function listFolders(ownerId: string, parentId?: string) {
   return prisma.folder.findMany({
     where,
     orderBy: { name: "asc" },
-    include: { _count: { select: { files: true, children: true } } },
+    include: {
+      _count: { select: { files: true, children: true } },
+      owner: { select: { id: true, name: true } },
+    },
   });
 }
 
 export async function getFolder(folderId: string, ownerId: string) {
   const folder = await prisma.folder.findFirst({
-    where: { id: folderId, ownerId },
-    include: { parent: { select: { id: true, name: true } } },
+    where: { id: folderId },
+    include: {
+      parent: { select: { id: true, name: true } },
+      owner: { select: { id: true, name: true } },
+    },
   });
   if (!folder) throw new Error("Folder not found");
+
+  if (folder.ownerId !== ownerId && folder.visibility !== "public") {
+    throw new Error("Folder not found");
+  }
+
   return folder;
 }
 

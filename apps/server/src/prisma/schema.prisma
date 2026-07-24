@@ -76,6 +76,7 @@ model Folder {
   name       String    @db.VarChar(255)
   parentId   String?   @map("parent_id") @db.VarChar(36)
   subjectTag String?   @map("subject_tag") @db.VarChar(100)
+  visibility String    @default("private") @db.VarChar(20)
   createdAt  DateTime  @default(now()) @map("created_at")
   owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   parent     Folder?   @relation("FolderTree", fields: [parentId], references: [id], onDelete: SetNull)

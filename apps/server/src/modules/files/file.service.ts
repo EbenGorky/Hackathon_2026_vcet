@@ -67,10 +67,19 @@ export async function uploadFile(
 }
 
 export async function listFiles(ownerId: string, query: FileQuery) {
-  const where: any = { ownerId, deletedAt: null };
+  const where: any = { deletedAt: null };
 
   if (query.folderId) {
+    const folder = await prisma.folder.findUnique({ where: { id: query.folderId } });
+    const canBrowse = folder && (folder.ownerId === ownerId || folder.visibility === "public");
+    if (!canBrowse) return [];
+
+    if (folder.ownerId === ownerId) {
+      where.ownerId = ownerId;
+    }
     where.folderId = query.folderId;
+  } else {
+    where.ownerId = ownerId;
   }
 
   if (query.search) {
@@ -84,16 +93,61 @@ export async function listFiles(ownerId: string, query: FileQuery) {
   return prisma.file.findMany({
     where,
     orderBy: { createdAt: "desc" },
-    include: { folder: { select: { id: true, name: true } } },
+    include: {
+      folder: { select: { id: true, name: true, visibility: true, ownerId: true } },
+      owner: { select: { id: true, name: true } },
+    },
+  });
+}
+
+export async function listSharedFiles(ownerId: string, query: FileQuery) {
+  const publicFolderIds = (
+    await prisma.folder.findMany({
+      where: { visibility: "public", NOT: { ownerId } },
+      select: { id: true },
+    })
+  ).map((f) => f.id);
+
+  if (publicFolderIds.length === 0) return [];
+
+  const where: any = {
+    deletedAt: null,
+    folderId: { in: publicFolderIds },
+  };
+
+  if (query.search) {
+    where.name = { contains: query.search };
+  }
+
+  if (query.tags) {
+    where.tags = { contains: query.tags };
+  }
+
+  return prisma.file.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      folder: { select: { id: true, name: true, visibility: true, ownerId: true } },
+      owner: { select: { id: true, name: true } },
+    },
   });
 }
 
 export async function getFile(fileId: string, ownerId: string) {
   const file = await prisma.file.findFirst({
-    where: { id: fileId, ownerId, deletedAt: null },
-    include: { folder: { select: { id: true, name: true } } },
+    where: { id: fileId, deletedAt: null },
+    include: {
+      folder: { select: { id: true, name: true, visibility: true, ownerId: true } },
+      owner: { select: { id: true, name: true } },
+    },
   });
   if (!file) throw new Error("File not found");
+
+  if (file.ownerId !== ownerId) {
+    const isPublic = file.folder?.visibility === "public";
+    if (!isPublic) throw new Error("File not found");
+  }
+
   return file;
 }
 
@@ -157,9 +211,7 @@ export async function permanentDeleteFile(fileId: string, ownerId: string) {
 }
 
 export async function getVersions(fileId: string, ownerId: string) {
-  const file = await prisma.file.findFirst({
-    where: { id: fileId, ownerId, deletedAt: null },
-  });
+  const file = await getFile(fileId, ownerId);
   if (!file) throw new Error("File not found");
 
   return prisma.fileVersion.findMany({

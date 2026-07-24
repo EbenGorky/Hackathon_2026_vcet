@@ -29,6 +29,16 @@ export async function list(req: Request, res: Response) {
   }
 }
 
+export async function listShared(req: Request, res: Response) {
+  try {
+    const query = FileQuerySchema.parse(req.query);
+    const files = await fileService.listSharedFiles(req.user!.sub, query);
+    res.json(files);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to list shared files" });
+  }
+}
+
 export async function get(req: Request, res: Response) {
   try {
     const id = req.params.id as string;

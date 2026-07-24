@@ -4,6 +4,7 @@ export const CreateFolderSchema = z.object({
   name: z.string().min(1).max(255),
   parentId: z.string().uuid().optional(),
   subjectTag: z.string().max(100).optional(),
+  visibility: z.enum(["public", "private"]).optional(),
 });
 
 export const RenameFolderSchema = z.object({

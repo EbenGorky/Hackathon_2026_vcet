@@ -11,6 +11,7 @@ router.use(authenticate);
 
 router.post("/", upload.single("file"), fileController.upload);
 router.get("/", fileController.list);
+router.get("/shared", fileController.listShared);
 router.get("/trash", fileController.trash);
 router.get("/:id", fileController.get);
 router.get("/:id/download", fileController.download);

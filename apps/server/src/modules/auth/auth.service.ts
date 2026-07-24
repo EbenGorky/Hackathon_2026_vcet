@@ -38,6 +38,13 @@ export async function register(input: RegisterInput) {
     role: user.role,
   });
 
+  await prisma.folder.createMany({
+    data: [
+      { ownerId: user.id, name: "Public", visibility: "public" },
+      { ownerId: user.id, name: "Personal", visibility: "private" },
+    ],
+  });
+
   return {
     user: { id: user.id, name: user.name, email: user.email, role: user.role },
     ...tokens,

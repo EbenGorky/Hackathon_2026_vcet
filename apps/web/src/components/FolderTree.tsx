@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useFolders } from "../features/files/useFiles";
+import { useAuth } from "../lib/AuthContext";
 
 interface FolderTreeProps {
   selectedFolderId: string | null;
@@ -7,17 +8,19 @@ interface FolderTreeProps {
 }
 
 interface FolderNodeProps {
-  folder: { id: string; name: string; _count?: { files: number; children: number } };
+  folder: { id: string; name: string; visibility: string; ownerId: string; _count?: { files: number; children: number } };
   level: number;
   selectedFolderId: string | null;
   onSelect: (id: string) => void;
+  currentUserId: string;
 }
 
-function FolderNode({ folder, level, selectedFolderId, onSelect }: FolderNodeProps) {
+function FolderNode({ folder, level, selectedFolderId, onSelect, currentUserId }: FolderNodeProps) {
   const { folders: subFolders, loading } = useFolders(folder.id);
   const [expanded, setExpanded] = useState(false);
   const isSelected = selectedFolderId === folder.id;
   const hasChildren = (folder._count?.children ?? 0) > 0;
+  const isPublic = folder.visibility === "public";
 
   return (
     <div>
@@ -36,7 +39,7 @@ function FolderNode({ folder, level, selectedFolderId, onSelect }: FolderNodePro
         ) : (
           <span className="w-4" />
         )}
-        <span>📁</span>
+        <span>{isPublic ? "🌐" : "🔒"}</span>
         <span className="truncate">{folder.name}</span>
         {folder._count && folder._count.files > 0 && (
           <span className="ml-auto text-xs text-gray-400">{folder._count.files}</span>
@@ -49,6 +52,7 @@ function FolderNode({ folder, level, selectedFolderId, onSelect }: FolderNodePro
           level={level + 1}
           selectedFolderId={selectedFolderId}
           onSelect={onSelect}
+          currentUserId={currentUserId}
         />
       ))}
     </div>
@@ -56,16 +60,26 @@ function FolderNode({ folder, level, selectedFolderId, onSelect }: FolderNodePro
 }
 
 export default function FolderTree({ selectedFolderId, onSelectFolder }: FolderTreeProps) {
-  const { folders, loading } = useFolders(null);
+  const { user } = useAuth();
+  const { folders, loading, createFolder } = useFolders(null);
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
-  const { createFolder } = useFolders(null);
+  const [newFolderVisibility, setNewFolderVisibility] = useState<"private" | "public">("private");
+  const [creating, setCreating] = useState(false);
 
   async function handleCreateFolder() {
     if (!newFolderName.trim()) return;
-    await createFolder(newFolderName.trim());
-    setNewFolderName("");
-    setShowNewFolder(false);
+    setCreating(true);
+    try {
+      await createFolder(newFolderName.trim(), undefined, newFolderVisibility);
+      setNewFolderName("");
+      setNewFolderVisibility("private");
+      setShowNewFolder(false);
+    } catch (err: any) {
+      console.error("Failed to create folder", err);
+    } finally {
+      setCreating(false);
+    }
   }
 
   return (
@@ -73,16 +87,22 @@ export default function FolderTree({ selectedFolderId, onSelectFolder }: FolderT
       <div className="flex items-center justify-between px-3 mb-2">
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Folders</h3>
         <button
-          onClick={() => setShowNewFolder(!showNewFolder)}
+          onClick={() => {
+            setShowNewFolder(!showNewFolder);
+            if (showNewFolder) {
+              setNewFolderName("");
+              setNewFolderVisibility("private");
+            }
+          }}
           className="text-gray-400 hover:text-primary text-lg leading-none"
           title="New folder"
         >
-          +
+          {showNewFolder ? "✕" : "+"}
         </button>
       </div>
 
       {showNewFolder && (
-        <div className="px-3 mb-2">
+        <div className="px-3 mb-2 space-y-2">
           <input
             type="text"
             value={newFolderName}
@@ -92,6 +112,35 @@ export default function FolderTree({ selectedFolderId, onSelectFolder }: FolderT
             className="w-full px-2 py-1 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-primary/30"
             autoFocus
           />
+          <div className="flex gap-2">
+            <button
+              onClick={() => setNewFolderVisibility("private")}
+              className={`flex-1 text-xs px-2 py-1.5 rounded border transition-colors ${
+                newFolderVisibility === "private"
+                  ? "border-primary bg-primary/5 text-primary font-medium"
+                  : "border-gray-200 text-gray-500 hover:bg-gray-50"
+              }`}
+            >
+              🔒 Private
+            </button>
+            <button
+              onClick={() => setNewFolderVisibility("public")}
+              className={`flex-1 text-xs px-2 py-1.5 rounded border transition-colors ${
+                newFolderVisibility === "public"
+                  ? "border-primary bg-primary/5 text-primary font-medium"
+                  : "border-gray-200 text-gray-500 hover:bg-gray-50"
+              }`}
+            >
+              🌐 Public
+            </button>
+          </div>
+          <button
+            onClick={handleCreateFolder}
+            disabled={!newFolderName.trim() || creating}
+            className="w-full bg-primary text-white text-xs py-1.5 rounded font-medium hover:bg-primary-light disabled:opacity-50 transition-colors"
+          >
+            {creating ? "Creating..." : "Create"}
+          </button>
         </div>
       )}
 
@@ -116,6 +165,7 @@ export default function FolderTree({ selectedFolderId, onSelectFolder }: FolderT
             level={0}
             selectedFolderId={selectedFolderId}
             onSelect={onSelectFolder}
+            currentUserId={user?.id || ""}
           />
         ))
       )}
